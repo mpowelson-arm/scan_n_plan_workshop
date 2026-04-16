@@ -18,6 +18,9 @@
 #include <tesseract_task_composer/core/task_composer_plugin_factory_utils.h>
 #include <tesseract_task_composer/core/task_composer_task_plugin_factory.h>
 
+// Eigen
+#include <Eigen/Geometry>
+
 // Requried
 const std::string INOUT_PROGRAM_PORT = "program";
 const std::string INPUT_ENVIRONMENT_PORT = "environment";
@@ -128,6 +131,7 @@ protected:
         ns_, ci.getProfile(ns_), *profiles, std::make_shared<ConstantTCPSpeedTimeParameterizationProfile>());
 
     const tesseract_common::ManipulatorInfo& manip_info = ci.getManipulatorInfo();
+    const Eigen::Isometry3d tcp_offset = env->findTCPOffset(manip_info);
 
     // Create data structures for checking for plan profile overrides
     auto flattened = ci.flatten(tesseract_planning::moveFilter);
@@ -145,7 +149,7 @@ protected:
         std::make_shared<tesseract_planning::InstructionsTrajectory>(ci);
 
     ConstantTCPSpeedTimeParameterization solver(
-        env, manip_info.manipulator, manip_info.tcp_frame, cur_composite_profile->max_translational_velocity,
+        env, manip_info.manipulator, manip_info.tcp_frame, tcp_offset, cur_composite_profile->max_translational_velocity,
         cur_composite_profile->max_rotational_velocity, cur_composite_profile->max_translational_acceleration,
         cur_composite_profile->max_rotational_acceleration);
 
